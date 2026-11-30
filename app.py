@@ -400,29 +400,29 @@ if menu == "Rekomendasi Film":
             st.session_state.pop("pilihan_film", None)
             st.rerun()
 
-    if hasil is not None and not hasil.empty:
-    for nomor, baris in hasil.iterrows():
-        poster = ambil_poster(baris["id"])
+            if hasil is not None and not hasil.empty:
+                for nomor, baris in hasil.iterrows():
+                     poster = ambil_poster(baris["id"])
 
-        kolom_poster, kolom_info = st.columns([1, 3])
+                    kolom_poster, kolom_info = st.columns([1, 3])
 
-        with kolom_poster:
-            if poster:
-                st.image(poster, use_container_width=True)
-            else:
-                st.caption("Poster tidak tersedia")
+                    with kolom_poster:
+                        if poster:
+                            st.image(poster, use_container_width=True)
+                        else:
+                            st.caption("Poster tidak tersedia")
 
-        with kolom_info:
-            st.markdown(
-                f"**{nomor + 1}. {html.escape(str(baris['title']))}**"
-            )
-            st.write(f"Genre: {baris['genres']}")
-            st.write(f"Sinopsis: {baris['overview']}")
-            st.write(
-                f"Similarity Score: {baris['similarity_score']:.3f}"
-            )
+                    with kolom_info:
+                        st.markdown(
+                            f"**{nomor + 1}. {html.escape(str(baris['title']))}**"
+                        )
+                        st.write(f"Genre: {baris['genres']}")
+                        st.write(f"Sinopsis: {baris['overview']}")
+                        st.write(
+                            f"Similarity Score: {baris['similarity_score']:.3f}"
+                        )
 
-        st.divider()
+                    st.divider()
                 nama = html.escape(str(baris["title"]))
                 genre = html.escape(str(baris["genres"]))
                 skor = baris["similarity_score"]
