@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import re
 import html
+import requests
 from pathlib import Path
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -166,6 +167,33 @@ def tampilkan_ikon(nama, ukuran=28):
 
     st.html(svg)
 
+# mengambil poster dari tmdb
+@st.cache_data(ttl=86400)
+def ambil_poster(movie_id):
+    try:
+        api_key = st.secrets["TMDB_API_KEY"]
+
+        url = f"https://api.themoviedb.org/3/movie/{int(movie_id)}"
+
+        response = requests.get(
+            url,
+            params={"api_key": api_key},
+            timeout=10
+        )
+
+        if response.status_code != 200:
+            return None
+
+        data = response.json()
+        poster_path = data.get("poster_path")
+
+        if poster_path:
+            return f"https://image.tmdb.org/t/p/w500{poster_path}"
+
+        return None
+
+    except Exception:
+        return None
 
 # memuat dataset
 @st.cache_data
@@ -256,8 +284,8 @@ def rekomendasi_film(judul, jumlah=5):
     urutan = [i for i in urutan if i != indeks][:jumlah]
 
     hasil = film.iloc[urutan][
-        ["title", "genres"]
-    ].copy()
+    ["id", "title", "genres", "overview"]
+].copy()
 
     hasil["similarity_score"] = [
         round(float(skor[i]), 3)
@@ -380,7 +408,28 @@ if menu == "Rekomendasi Film":
         st.subheader(f"Rekomendasi untuk {judul_pilihan}")
 
         if hasil is not None and not hasil.empty:
-            for nomor, baris in hasil.iterrows():
+        for nomor, baris in hasil.iterrows():
+        poster = ambil_poster(baris["id"])
+
+        kolom_poster, kolom_info = st.columns([1, 3])
+
+        with kolom_poster:
+            if poster:
+                st.image(poster, use_container_width=True)
+            else:
+                st.caption("Poster tidak tersedia")
+
+        with kolom_info:
+            st.markdown(
+                f"**{nomor + 1}. {html.escape(str(baris['title']))}**"
+            )
+            st.write(f"Genre: {baris['genres']}")
+            st.write(f"Sinopsis: {baris['overview']}")
+            st.write(
+                f"Similarity Score: {baris['similarity_score']:.3f}"
+            )
+
+        st.divider()
                 nama = html.escape(str(baris["title"]))
                 genre = html.escape(str(baris["genres"]))
                 skor = baris["similarity_score"]
