@@ -400,15 +400,8 @@ if menu == "Rekomendasi Film":
             st.session_state.pop("pilihan_film", None)
             st.rerun()
 
-    if "hasil_rekomendasi" in st.session_state:
-        hasil = st.session_state["hasil_rekomendasi"]
-        judul_pilihan = st.session_state["judul_terpilih"]
-
-        st.divider()
-        st.subheader(f"Rekomendasi untuk {judul_pilihan}")
-
-        if hasil is not None and not hasil.empty:
-        for nomor, baris in hasil.iterrows():
+    if hasil is not None and not hasil.empty:
+    for nomor, baris in hasil.iterrows():
         poster = ambil_poster(baris["id"])
 
         kolom_poster, kolom_info = st.columns([1, 3])
