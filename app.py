@@ -164,7 +164,7 @@ def tampilkan_ikon(nama, ukuran=28):
     </svg>
     """
 
-    st.markdown(svg, unsafe_allow_html=True)
+    st.html(svg)
 
 
 # memuat dataset
